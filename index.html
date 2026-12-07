@@ -123,6 +123,8 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
 .why-box .why-close { align-self: flex-start; }
 .section-intro { margin: 0; max-width: 76ch; font-size: 15px; display: flex; flex-direction: column; gap: 8px; }
 .section-intro p { margin: 0; }
+.report-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); max-width: 80ch; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.pd-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cite-box { margin-top: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.55; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; max-width: 80ch; overflow-wrap: anywhere; }
 .cite-box-ref { display: block; margin-top: 4px; color: var(--ink); }
 </style>
@@ -239,6 +241,13 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     </div>
 
     <div class="panel">
+      <span class="eyebrow">How to report these results</span>
+      <p class="note" style="margin:0">A sentence built from the results above. Edit it to suit your paper, and check that it describes the model you intend to report.</p>
+      <p class="report-text" id="reportText"></p>
+      <div class="row"><button id="copyReport" type="button">Copy sentence</button><span id="reportStatus" class="status"></span></div>
+    </div>
+
+    <div class="panel">
       <span class="eyebrow" id="pathTitle">Path diagram of the hierarchical factor model</span>
       <p class="note" style="margin:0;color:var(--ink)">In a scale that is intended to be unidimensional, the loadings on the general factor should be large and the loadings on the group factors small. If this is the case, then omega-h (and alpha) will be large.</p>
       <p class="note" style="margin:0;color:var(--ink)">Large loadings on both the general factor and the group factors can produce large alphas but will produce smaller omega-h values. This is the primary advantage of omega-h.</p>
@@ -246,6 +255,13 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
         <div class="pd-wrap" id="pathWrap"></div>
         <figcaption id="pathCap" class="note"></figcaption>
       </figure>
+      <div class="pd-actions">
+        <button id="savePng" type="button">Save diagram as PNG</button>
+        <button id="saveSvg" type="button">Save diagram as SVG</button>
+        <button id="copySvg" type="button">Copy SVG code</button>
+        <span id="pdStatus" class="status"></span>
+      </div>
+      <p class="note" style="margin:0">Saved diagrams use light colors on white, whatever theme you are viewing in. Saving works when the calculator is open on its own web page; some embedded viewers block downloads, and there you can use “Copy SVG code” and paste it into a file ending in .svg.</p>
     </div>
 
     <div class="panel">
@@ -1218,6 +1234,7 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     $('warnings').innerHTML = warn.map(w => `<div>${w.replace(/ω_(hs|h|t)/g, 'ω<sub>$1</sub>')}</div>`).join('');
     renderModelCheck(res);
     renderShortScale(res);
+    $('reportText').innerHTML = reportText(res); $('reportStatus').textContent = '';
     $('groupPanel').hidden = o.nf === 1;
     $('pathTitle').textContent = ss ? 'Path diagram of the equal-loading hierarchical factor model (used for the short-scale estimate)' : o.nf === 1 ? 'Path diagram' : 'Path diagram of the hierarchical factor model';
     $('itemTitle').textContent = o.nf === 1 ? 'Item statistics and one-factor loadings' : 'Item statistics and Schmid–Leiman loadings';
@@ -1459,6 +1476,97 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     ];
     return L.map(r => r.join('\t')).join('\n');
   }
+
+  // ---- "how to report" sentence ----
+  function reportText(res) {
+    const a = res.alpha, o = res.omega, ss = o.shortScale, k = a.k, n = a.n;
+    const pv = x => (x < .001 ? 'p < .001' : `p = ${x.toFixed(3).replace(/^0/, '')}`);
+    const fitTxt = f => (f && f.test ? `χ²(${f.df}) = ${f.chisq.toFixed(2)}, ${pv(f.p)}` : '');
+    const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+    const num = x => (x < words.length ? words[x] : String(x));
+    const alphaTxt = `coefficient alpha was ${f2(a.alpha)}` + (a.ci ? ` (${Math.round(a.level * 100)}% CI [${f2(a.ci[0])}, ${f2(a.ci[1])}])` : '');
+    const scale = `the ${k}-item scale` + (n ? ` (n = ${n})` : '');
+    const basis = res.basis === 'covariance' ? 'item covariances (raw scores)' : 'item correlations (standardized items)';
+    const top = o.residuals[0];
+    const misfitEvidence = o.fit && o.fit.test ? fitTxt(o.fit) : (top ? `largest residual correlation ${f2(top.resid)}` : '');
+    const andList = xs => (xs.length < 3 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ', and ' + xs[xs.length - 1]);
+    const rev = res.reversed.length ? ` Item${res.reversed.length > 1 ? 's' : ''} ${andList(res.reversed.map(esc))} ${res.reversed.length > 1 ? 'were' : 'was'} reverse-scored.` : '';
+    let t;
+    if (ss) {
+      const grp = ss.members.map(m => m.map(i => esc(ss.names[i])).join(', '));
+      const ssFit = ss.fit.test ? (ss.fit.p < .05 ? `, although that model did not fit well (${fitTxt(ss.fit)})` : ` (model fit: ${fitTxt(ss.fit)})`) : '';
+      t = `For ${scale}, a single factor did not account for the item correlations (${misfitEvidence}). Because the scale has too few items for an unconstrained hierarchical factor model, omega-hierarchical was estimated from a hierarchical factor model with equal general-factor loadings and two group factors (${grp[0]}; ${grp[1]}), giving ω<sub>h</sub> = ${f2(ss.omegaH)}, a conservative estimate, and ω<sub>t</sub> = ${f2(ss.omegaT)}${ssFit}. The true scores of the two groups of items correlated ${f2(ss.groupCorr)}. By comparison, ${alphaTxt}.`;
+    } else if (o.nf === 1 && !o.misfit) {
+      const evid = o.fit && o.fit.test ? ` (${fitTxt(o.fit)})` : (k === 3 ? '' : top ? ` (largest residual correlation ${f2(top.resid)})` : '');
+      const lead = k === 3
+        ? `For ${scale}, a single-factor model was fitted; with three items it fits any correlations exactly, so its fit could not be tested.`
+        : `For ${scale}, a single factor accounted for the item correlations${evid}.`;
+      t = `${lead} The reliability of the general factor was ω<sub>h</sub> = ${f2(o.omegaH)} (ω<sub>t</sub> = ${f2(o.omegaT)}), and ${alphaTxt}.`;
+    } else if (o.nf === 1) {
+      const alphaShort = `coefficient alpha (${f2(a.alpha)}` + (a.ci ? `, ${Math.round(a.level * 100)}% CI [${f2(a.ci[0])}, ${f2(a.ci[1])}]` : '') + ')';
+      t = `For ${scale}, a single factor did not account for the item correlations (${misfitEvidence}), so the one-factor ω (${f2(o.omegaH)}) and ${alphaShort} both overstate how much of the total score reflects a single general factor; a model with group factors is needed to estimate ω<sub>h</sub>.`;
+    } else {
+      const how = res.nfSource === 'suggested by parallel analysis' ? ', chosen by parallel analysis,' : res.nfSource === 'your choice' ? ', a number specified by the researcher,' : '';
+      t = `For ${scale}, a Schmid–Leiman hierarchical factor solution with ${num(o.nf)} group factors${how} gave ω<sub>h</sub> = ${f2(o.omegaH)} and ω<sub>t</sub> = ${f2(o.omegaT)} (ECV = ${f2(o.ECV)}), so about ${Math.round(o.omegaH * 100)}% of the total-score variance is due to the general factor. By comparison, ${alphaTxt}.`;
+      if (o.nf === 2) t += ' Because there were only two group factors, the two factors were assumed to depend equally on the general factor.';
+      if (o.fit && o.fit.test) t += ` A test of the ${num(o.nf)}-factor model gave ${fitTxt(o.fit)}.`;
+    }
+    t += ` Estimates are based on ${basis}${res.inputType === 'raw data' ? '' : ` from a ${res.inputType}`}.` + rev;
+    return t;
+  }
+  $('copyReport').onclick = async () => {
+    const el = $('reportText'), t = el.textContent, html = el.innerHTML;
+    try {
+      // formatted copy keeps the subscripts when pasted into a word processor; plain text otherwise
+      if (window.ClipboardItem && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([t], { type: 'text/plain' }) })]);
+      } else await navigator.clipboard.writeText(t);
+      $('reportStatus').textContent = 'Copied.';
+    }
+    catch { const r = document.createRange(); r.selectNodeContents($('reportText')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('reportStatus').textContent = 'Selected; press Ctrl/⌘+C to copy.'; }
+  };
+
+  // ---- path diagram export: a standalone SVG with its styles written in, in light colors ----
+  function standaloneSvg() {
+    const svg = document.querySelector('#pathWrap svg'); if (!svg) return null;
+    const root = document.documentElement, prevTheme = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
+    try {
+      const clone = svg.cloneNode(true);
+      const src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+      const props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'paint-order', 'text-anchor'];
+      src.forEach((el, i) => { const cs = getComputedStyle(el); dst[i].removeAttribute('class'); dst[i].setAttribute('style', props.map(pr => `${pr}:${cs.getPropertyValue(pr)}`).join(';')); });
+      const [, , W, H] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', W); clone.setAttribute('height', H);
+      clone.setAttribute('style', 'background:#ffffff');
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', W); bg.setAttribute('height', H); bg.setAttribute('fill', '#ffffff');
+      clone.insertBefore(bg, clone.firstChild);
+      return { text: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), W, H };
+    } finally { prevTheme === null ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', prevTheme); }
+  }
+  function download(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    $('pdStatus').textContent = `Saving ${name}. If no file appears, use “Copy SVG code.”`;
+  }
+  $('saveSvg').onclick = () => { const s = standaloneSvg(); if (s) download(new Blob([s.text], { type: 'image/svg+xml' }), 'path-diagram.svg'); };
+  $('savePng').onclick = () => {
+    const s = standaloneSvg(); if (!s) return;
+    const img = new Image(), scale = 3;
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = s.W * scale; c.height = s.H * scale;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => (b ? download(b, 'path-diagram.png') : ($('pdStatus').textContent = 'This browser could not create the PNG; try SVG.')), 'image/png');
+    };
+    img.onerror = () => ($('pdStatus').textContent = 'This browser could not create the PNG; try SVG.');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.text);
+  };
+  $('copySvg').onclick = async () => {
+    const s = standaloneSvg(); if (!s) return;
+    try { await navigator.clipboard.writeText(s.text); $('pdStatus').textContent = 'SVG code copied. Paste it into a text file and save it with the extension .svg.'; }
+    catch { $('pdStatus').textContent = 'Copying was blocked here; try saving instead.'; }
+  };
 
   $('copy').onclick = async () => {
     if (!last) return; const t = asTable(last), b = $('copy');
