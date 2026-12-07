@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Omega &amp; Alpha Calculator</title>
+<meta name="claude:search" content="A calculator for coefficient alpha and omega-hierarchical for survey scales. Users upload or paste item responses, or a covariance or correlation matrix, and it fits a hierarchical (bifactor) factor model, chooses the number of group factors with parallel analysis, and shows alpha, omega-h, omega-t, fit checks and a path diagram. Also called an omega reliability calculator or bifactor reliability tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -154,7 +155,7 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     <h2 class="tool-title">Omega &amp; Alpha Calculator</h2>
     <p>Enter item-level survey data, or a covariance or correlation matrix, to get coefficient alpha and omega-hierarchical from a Schmid–Leiman hierarchical factor solution. Everything runs in your browser; your data never leave this page.</p>
     <p style="margin-top:10px">Omega-h requires that the number of group factors be specified. You can specify a number of group factors or the tool will do it automatically using parallel analysis.</p>
-    <p style="margin-top:10px">Most scales today have six or fewer items. A usable hierarchical factor model needs at least six items, two group factors of three items each, and even then the general factor is identified only by constraining its loadings to be equal <button type="button" class="why-btn" aria-expanded="false" title="Why must the general-factor loadings be set equal?"><span class="why-i" aria-hidden="true">i</span>Why?</button>; with nine or more items (three group factors of three), no constraint is needed. <b>For shorter scales</b>, the tool fits a single factor and checks the residual correlations. If one factor accounts for the correlations, ω is the reliability of the general factor. If it doesn't, α and ω overstate it; for four- or five-item scales, the tool then also gives a conservative estimate of ω<sub>h</sub> from a hierarchical factor model with equal general-factor loadings, and a panel in the results explains what you need to check before using it.</p>
+    <p style="margin-top:10px">Most scales today have six or fewer items. A scale with fewer than nine items supports at most two group factors, and with only two group factors the general factor cannot be estimated without an equality constraint <button type="button" class="why-btn" aria-expanded="false" title="Why must the general-factor loadings be set equal?"><span class="why-i" aria-hidden="true">i</span>Why?</button>; with nine or more items (three group factors of three), no constraint is needed. <b>For shorter scales</b>, the tool fits a single factor and checks the residual correlations. If one factor accounts for the correlations, ω is the reliability of the general factor. If it doesn't, α and ω overstate it; for four- or five-item scales, the tool then also gives a conservative estimate of ω<sub>h</sub> from a hierarchical factor model with equal general-factor loadings, and a panel in the results explains what you need to check before using it.</p>
     <div class="cite-box">If you publish results produced with this tool or use it in teaching, please cite it as: <span class="cite-box-ref">Cortina, J. M. (2026). <i>Omega &amp; Alpha Calculator</i> (Version 1.0) [Web application]. https://josecortina.com/omega-alpha-calculator</span></div>
   </header>
 
@@ -276,9 +277,9 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
       <div class="body">
         <p><b>Input.</b> Raw data are reduced to a covariance matrix (listwise deletion). You can instead enter a covariance or correlation matrix directly, which gives identical results to the raw data it came from. Reverse scoring a matrix item flips the sign of its row and column, which is what reverse scoring does to the covariances. Item means are only available from raw data.</p>
         <p><b>Basis.</b> <i>Covariances</i> gives the reliability of the unit-weighted sum of raw item scores: raw alpha and omega with loadings rescaled by each item's SD. <i>Correlations</i> gives the reliability of the sum of standardized items: standardized alpha and the standardized omega reported by <code>psych::omega</code>. A correlation matrix carries no SDs, so it always uses the correlation basis. The two bases differ only when item variances differ.</p>
-        <p><b>Number of group factors.</b> The tool preselects it with parallel analysis (Horn, 1965) in its common-factor form, as in <code>psych::fa.parallel</code>. It compares the eigenvalues of the correlation matrix, with squared multiple correlations on the diagonal, against the 95th percentile of eigenvalues from 100 random normal data sets of the same size, and keeps the leading factors that beat chance. When parallel analysis finds one factor, the tool fits one factor, and ω<sub>h</sub> is the one-factor ω; the suggestion is never above one factor per three items. You can override it. Velicer's MAP test (original 1976 and revised 2000) is reported for reference but not used to preselect, because with a strong general factor it usually suggests one factor. In simulated data with a hierarchical factor structure with 3 to 5 group factors, the common-factor parallel analysis found the right number every time, while MAP usually returned 1. Parallel analysis needs n. For a matrix without n, the tool uses psych's default of 3 group factors when there are at least nine items; with six to eight items it uses 2 if a single factor leaves a residual correlation of .10 or more, and 1 otherwise; with fewer than six items it uses 1.</p>
-        <p><b>Short-scale estimate (four or five items).</b> When one factor fails the model check on a four- or five-item scale, the tool fits a hierarchical factor model by maximum likelihood in which every item has the same general-factor loading and the items form two group factors (two pairs for four items; three items and two items for five). A two-item group factor needs equal loadings. These constraints make the model identified (df = 3 for four items, 5 for five); without them, no hierarchical factor model with this few items can be estimated. For four items, the tool picks the pairing that fits best; for five, it starts from the two-factor exploratory pattern, and the researcher should confirm or change the grouping. In population tests, the estimate equaled the true ω<sub>h</sub> when general loadings were equal and was usually too low otherwise: by about .005 to .03 with mild to moderate inequality, about .06 with strong inequality, and by up to .12 when the items with the strongest general loadings formed one group factor, a case the fit test cannot detect. With five items, a wrong grouping can make the estimate too high. The panel also reports the correlation between the two groups’ true scores (each group’s general plus group-factor variance), to help the researcher judge whether the groups are elements of one construct or distinct dimensions; the tool leaves that judgment to the researcher. When one factor fits, the tool reports the one-factor ω instead, because on a unidimensional scale with unequal loadings the equal-loading model would underestimate ω<sub>h</sub> by about .10 or more.</p>
-        <p><b>Model check.</b> Residual correlations are the observed correlations minus those implied by the reported solution. When n is known and the model has positive degrees of freedom, the tool also reports the maximum-likelihood χ² test of the k-factor model with Bartlett's correction, as in <code>factanal</code> and <code>psych::fa</code>, and its RMSEA. The fit test uses maximum likelihood; the loadings and omegas still come from minimum residual. For a one-factor solution, the tool warns that α and ω overstate the general factor when the test rejects at .05 and the largest residual is at least .05, or, without n, when the largest residual is at least .10. In simulations at n = 300, unidimensional 4- to 6-item scales drew this warning in 10% of samples or fewer, and 4- and 5-item scales with two group factors drew it in every sample.</p>
+        <p><b>Number of group factors.</b> The tool preselects it with parallel analysis (Horn, 1965) in its common-factor form, similar to the factor version reported by <code>psych::fa.parallel</code>. It compares the eigenvalues of the correlation matrix, with squared multiple correlations on the diagonal, against the 95th percentile of eigenvalues from 100 random normal data sets of the same size, and keeps the leading factors that beat chance. When parallel analysis finds one factor, the tool fits one factor, and ω<sub>h</sub> is the one-factor ω; the suggestion is never above one factor per three items. You can override it. Velicer's MAP test (original 1976 and revised 2000) is reported for reference but not used to preselect, because with a strong general factor it usually suggests one factor. In simulated data with a hierarchical factor structure with 3 to 5 group factors, the common-factor parallel analysis found the right number in all nine simulated data sets, while MAP usually returned 1. Parallel analysis needs n. For a matrix without n, the tool uses psych's default of 3 group factors when there are at least nine items; with six to eight items it uses 2 if a single factor leaves a residual correlation of .10 or more, and 1 otherwise; with fewer than six items it uses 1.</p>
+        <p><b>Short-scale estimate (four or five items).</b> When one factor fails the model check on a four- or five-item scale, the tool fits a hierarchical factor model by maximum likelihood in which every item has the same general-factor loading and the items form two group factors (two pairs for four items; three items and two items for five). A two-item group factor needs equal loadings. These constraints make the model identified (df = 3 for four items, 5 for five); without them, no hierarchical factor model in which every item belongs to a group factor can be estimated with this few items. For four items, the tool picks the pairing that fits best; for five, it starts from the two-factor exploratory pattern, and the researcher should confirm or change the grouping. In population tests, the estimate equaled the true ω<sub>h</sub> when general loadings were equal and was usually too low otherwise: by about .005 to .03 with mild to moderate inequality, about .06 with strong inequality, and by up to .12 when the items with the strongest general loadings formed one group factor, a case the fit test cannot detect. With five items, a wrong grouping can make the estimate too high. The panel also reports the correlation between the two groups’ true scores (each group’s general plus group-factor variance), to help the researcher judge whether the groups are elements of one construct or distinct dimensions; the tool leaves that judgment to the researcher. When one factor fits, the tool reports the one-factor ω instead, because on a unidimensional scale with unequal loadings the equal-loading model can underestimate ω<sub>h</sub> considerably (by .10 to .14 in our tests, in which the loadings ranged widely).</p>
+        <p><b>Model check.</b> Residual correlations are the observed correlations minus those implied by the reported solution. When n is known and the model has positive degrees of freedom, the tool also reports the maximum-likelihood χ² test of the k-factor model with Bartlett's correction, as in <code>factanal</code> and <code>psych::fa</code>, and its RMSEA. The fit test uses maximum likelihood; the loadings and omegas still come from minimum residual. For a one-factor solution, the tool warns that α and ω overstate the general factor when the test rejects at .05 and the largest residual is at least .05, or, without n, when the largest residual is at least .10. In simulations at n = 300, unidimensional 4- to 6-item scales drew this warning in 10% of samples or fewer, and 4- and 5-item scales whose two group factors correlated about .5 to .6 drew it in every sample. It fires less often when the groups correlate more highly (for five items and n = 279, in 69% of samples at a correlation of .80 and 45% at .85), but one factor then overstates ω<sub>h</sub> by only .05 to .07.</p>
         <p><b>Alpha</b> is k/(k − 1) · (1 − Σ σ²ᵢ / σ²ₓ) on the chosen matrix. The confidence interval follows Feldt (1965), using the F distribution with n − 1 and (n − 1)(k − 1) degrees of freedom; it needs n.</p>
         <p><b>Omega</b> follows the defaults of <code>psych::omega</code> in R: minimum-residual (iterated principal axis) extraction of k factors from the correlation matrix, oblimin rotation, a single higher-order factor extracted from the factor correlations, then the Schmid–Leiman transformation. With two group factors, the two correlated factors’ loadings on the higher-order general factor are set equal to √r₁₂, as in psych; the group factors that remain after the transformation are uncorrelated with the general factor. With one factor, that factor is g, so ω<sub>h</sub> = (Σλ)² / total variance; it equals ω<sub>t</sub> when one factor accounts for the correlations.</p>
         <p>ω<sub>h</sub> = (Σ wᵢgᵢ)² / w′Rw &nbsp;·&nbsp; ω<sub>t</sub> = 1 − Σ wᵢ²u²ᵢ / w′Rw &nbsp;·&nbsp; ECV = Σ g² / Σ h², where wᵢ is item i's SD on the covariance basis and 1 on the correlation basis. Loadings in the tables are always shown standardized.</p>
@@ -704,20 +705,38 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     let Ri; try { Ri = inv(R); } catch (e) { return { df, n, test: false, error: 'singular' }; }
     let z = Ri.map((r, i) => Math.log(Math.min(1, Math.max(lo, (1 - 0.5 * m / p) / r[i]))));
     const psiOf = zz => zz.map(v => Math.min(1, Math.max(lo, Math.exp(v))));
-    let psi = psiOf(z), cur = objective(psi), step = 0.5, converged = false;
-    for (let it = 0; it < 5000; it++) {
-      let gr = gradient(psi, cur.L);
-      // freeze parameters pressed against a bound in the direction of descent
-      gr = gr.map((v, i) => ((psi[i] <= lo && v > 0) || (psi[i] >= 1 && v < 0) ? 0 : v));
+    // quasi-Newton (BFGS) on log uniquenesses, with the exact gradient and a backtracking line search;
+    // uniquenesses pressed against a bound in the direction of descent are held there
+    let psi = psiOf(z), cur = objective(psi), converged = false;
+    const P = z.length; let H = eye(P);
+    const gradOf = (ps, L) => gradient(ps, L).map((v, i) => ((ps[i] <= lo && v > 0) || (ps[i] >= 1 && v < 0) ? 0 : v));
+    let gr = gradOf(psi, cur.L);
+    for (let it = 0; it < 2000; it++) {
       const gn = Math.sqrt(gr.reduce((t, v) => t + v * v, 0));
-      if (gn < 1e-9) { converged = true; break; }
-      let accepted = false;
-      for (let k = 0; k < 40; k++) {
-        const zt = z.map((v, i) => v - step * gr[i]), pt = psiOf(zt), ct = objective(pt);
-        if (ct.F <= cur.F - 1e-4 * step * gn * gn) { z = zt.map((v, i) => Math.log(pt[i])); psi = pt; cur = ct; step = Math.min(step * 2, 50); accepted = true; break; }
-        step /= 2;
+      if (gn < 1e-10) { converged = true; break; }
+      let d = H.map(r => -r.reduce((t, v, j) => t + v * gr[j], 0));
+      let slope = d.reduce((t, v, i) => t + v * gr[i], 0);
+      if (!(slope < 0)) { H = eye(P); d = gr.map(v => -v); slope = -gn * gn; }
+      let t = 1, accepted = false, zt, pt, ct;
+      for (let k = 0; k < 50; k++) {
+        zt = z.map((v, i) => v + t * d[i]); pt = psiOf(zt); ct = objective(pt);
+        if (ct.F <= cur.F + 1e-4 * t * slope) { accepted = true; break; }
+        t /= 2;
       }
-      if (!accepted) { converged = gn < 1e-6; break; }
+      if (!accepted) {
+        if (H.some((r, i) => r.some((v, j) => v !== (i === j ? 1 : 0)))) { H = eye(P); continue; } // retry as steepest descent
+        converged = gn < 1e-6; break;
+      }
+      const zNew = pt.map(Math.log), grNew = gradOf(pt, ct.L);
+      const sv = zNew.map((v, i) => v - z[i]), yv = grNew.map((v, i) => v - gr[i]);
+      const sy = sv.reduce((t2, v, i) => t2 + v * yv[i], 0);
+      const dF = cur.F - ct.F;
+      z = zNew; psi = pt; cur = ct; gr = grNew;
+      if (sy > 1e-14) { // BFGS update of the inverse Hessian
+        const Hy = H.map(r => r.reduce((t2, v, j) => t2 + v * yv[j], 0)), yHy = yv.reduce((t2, v, i) => t2 + v * Hy[i], 0);
+        H = H.map((r, i) => r.map((v, j) => v + ((sy + yHy) * sv[i] * sv[j]) / (sy * sy) - (Hy[i] * sv[j] + sv[i] * Hy[j]) / sy));
+      }
+      if (dF >= 0 && dF < 1e-16 && gn < 1e-7) { converged = true; break; }
     }
     const F = Math.max(cur.F, 0);
     const mult = n - 1 - (2 * p + 5) / 6 - (2 * m) / 3; // Bartlett's correction, as in factanal and psych
@@ -1119,14 +1138,14 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
       t = `<b>Parallel analysis suggests ${s.raw} factor${s.raw === 1 ? '' : 's'}</b> (n = ${s.pa.n}).`;
       if (s.raw <= 1) t += ` That points to a unidimensional scale, so the tool fits one factor; the model check tests whether one factor accounts for the correlations.`;
       if (s.capped) t += s.cap === 1
-        ? ' With fewer than six items, a usable hierarchical factor model is not possible, so the tool fits one factor; the model check tests whether one factor accounts for the correlations.'
+        ? ' With fewer than six items, the tool fits one factor first, and the model check tests whether one factor accounts for the correlations; if it does not, the results add a short-scale estimate of ω<sub>h</sub>.'
         : ` That is more than the ${s.cap} this many items can support (3 items per factor).`;
       t += mapPart;
     } else {
       const nItems = src ? src.names.filter(h => selected.has(h)).length : 0;
       let why;
       if (s.method === 'default') why = `Using psych's default of ${s.nf} group factors until then.`;
-      else if (nItems < 6) why = 'Using one factor, because a usable hierarchical factor model needs at least six items.';
+      else if (nItems < 6) why = 'Using one factor first, because with fewer than six items the tool checks one factor before anything else; if one factor does not fit, the results add a short-scale estimate of ω<sub>h</sub>.';
       else if (s.nf >= 2) why = `Using 2 group factors until then, because one factor leaves a residual correlation of ${f2(s.oneFactorMaxResid)}.`;
       else why = 'Using one factor until then, because one factor leaves no residual correlation of .10 or more.';
       t = `<b>Enter the sample size</b> to get a parallel-analysis suggestion and a fit test. ${why}` + mapPart;
@@ -1159,10 +1178,10 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
         const nRaw = $('nInput').value.trim(), n = nRaw ? Math.round(+nRaw) : null;
         if (nRaw && !(n >= 2)) throw new Error('Sample size must be a whole number of at least 2, or left blank.');
         res = Reliability.analyzeMatrix(src.pm, cols, { type: mode, basis, nf, n, level, reverse: revList, shortGroups: groupingFor(cols) });
-        msg = `Computed from the ${mode} matrix` + (n ? ` (n = ${n}).` : '. Add n to get a confidence interval for alpha.');
+        msg = `Computed from the ${mode} matrix` + (n ? ` (n = ${n}).` : '. Add n to get parallel analysis, a fit test and a confidence interval for alpha.');
       }
       res.cols = cols; res.reversed = revList; res.inputType = src.kind === 'raw' ? 'raw data' : `${mode} matrix`;
-      res.nfSource = suggestion && nf === suggestion.nf && !nfTouched ? (suggestion.pa ? (suggestion.capped ? (suggestion.cap === 1 ? 'fewer than six items' : 'parallel analysis, limited by the number of items') : 'suggested by parallel analysis') : suggestion.method === 'residual check' ? 'chosen by the residual check' : 'default') : 'your choice';
+      res.nfSource = suggestion && nf === suggestion.nf && !nfTouched ? (suggestion.pa ? (suggestion.capped ? (suggestion.cap === 1 ? 'fewer than six items' : 'parallel analysis, limited by the number of items') : 'suggested by parallel analysis') : suggestion.method === 'residual check' ? (cols.length < 6 ? 'fewer than six items' : 'chosen by the residual check') : 'default') : 'your choice';
       res.suggestion = suggestion;
       msg += ` ${nf === 1 ? 'One factor' : `${nf} group factors`} (${res.nfSource}).`;
       last = res; render(res); st.textContent = msg;
@@ -1361,7 +1380,7 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     const bad = ss.fit.test && ss.fit.p < .05, negS = ss.s.some(v => v < -0.05);
     $('ssSub').innerHTML = `${bad ? 'from a model that does not fit (see below)' : 'conservative estimate'} · ω<sub>t</sub> = ${f2(ss.omegaT)} · groups: A (${ss.members[0].map(i => esc(ss.names[i])).join(', ')}), B (${ss.members[1].map(i => esc(ss.names[i])).join(', ')})`;
     $('ssWhy').innerHTML = `This panel appears because one factor does not account for the correlations among these ${p} items (see the warning above), so α and ω overstate the general factor. ` +
-      `With only ${p} items, the one hierarchical factor model that can be estimated has <b>equal loadings on the general factor</b> for every item and two group factors: ` +
+      `With only ${p} items, if every item is to belong to a group factor, the only hierarchical factor model that can be estimated has <b>equal loadings on the general factor</b> for every item and two group factors: ` +
       (five ? 'three items in one group and two in the other.' : 'two pairs of items.') +
       ` ${WHY_BTN} The items are now grouped by <b>${ss.source === 'your grouping' ? 'your choice' : ss.source === 'best fit' ? 'best fit' : 'the factor pattern'}</b>.`;
     $('ssDim').innerHTML = `<b>One dimension or two?</b> The true scores of the two groups correlate <b>${f2(ss.groupCorr)}</b> (from the equal-loading model, assuming the grouping below is right). If you consider the groups distinct dimensions, score and report them separately rather than as one total. If you consider them closely related elements of a single construct, the total score and this ω<sub>h</sub> apply.`;
@@ -1390,7 +1409,7 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
     ss.names.forEach((_, i) => ($('ssg' + i).onchange = check));
     $('ssRecompute').onclick = () => { ssGrouping = { cols: res.cols.slice(), grp: check() }; run(); };
     check();
-    $('ssCaveat').innerHTML = `<b>Why this estimate is conservative, and when it is most off.</b> This ω<sub>h</sub> comes from a hierarchical factor model with equal general-factor loadings, the only hierarchical factor model that can be estimated with this few items. It tends to be conservative (too low). The bias is largest when the items’ general-factor loadings differ a lot, and especially when the items with the strongest general loadings all belong to the same group factor; the fit test cannot detect that case.` +
+    $('ssCaveat').innerHTML = `<b>Why this estimate is conservative, and when it is most off.</b> This ω<sub>h</sub> comes from a hierarchical factor model with equal general-factor loadings, the only hierarchical factor model that can be estimated with this few items when every item belongs to a group factor. It tends to be conservative (too low). The bias is largest when the items’ general-factor loadings differ a lot, and especially when the items with the strongest general loadings all belong to the same group factor; the fit test cannot detect that case.` +
       (five ? ' The estimate is conservative only if items are assigned to the right group factors; a wrong assignment can make it too high.' : '');
     const gl = `General-factor loading (equal for all items) = ${f2(ss.g)}.`;
     const sl = [0, 1].map(k => `Group ${lab(k)}: ` + (ss.members[k].length === 2 ? `${groupTxt(k)} (equal loadings) = ${f2(ss.s[ss.members[k][0]])}` : ss.members[k].map(i => `${esc(ss.names[i])} ${f2(ss.s[i])}`).join(', '))).join('; ');
