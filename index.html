@@ -261,7 +261,7 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
         <button id="copySvg" type="button">Copy SVG code</button>
         <span id="pdStatus" class="status"></span>
       </div>
-      <p class="note" style="margin:0">Saved diagrams use light colors on white, whatever theme you are viewing in. Saving works when the calculator is open on its own web page; some embedded viewers block downloads, and there you can use “Copy SVG code” and paste it into a file ending in .svg.</p>
+      <p class="note" style="margin:0">Saved diagrams use light colors on white, whatever theme you are viewing in. If a viewer that embeds the calculator blocks downloads, use “Copy SVG code” and paste it into a text file ending in .svg.</p>
     </div>
 
     <div class="panel">
@@ -1545,10 +1545,26 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
       return { text: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), W, H };
     } finally { prevTheme === null ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', prevTheme); }
   }
-  function download(blob, name) {
+  // Inside the Claude viewer, files go through its save capability (the viewer confirms);
+  // on the calculator's own web page, an ordinary browser download is used.
+  async function download(blob, name) {
+    const st = $('pdStatus');
+    const hasUse = typeof window.claude === 'object' && window.claude && typeof window.claude.use === 'function';
+    const cap = hasUse ? await window.claude.use('downloads').catch(() => null) : null;
+    if (cap) {
+      try { await cap.save({ filename: name, data: blob }); st.textContent = `Saved ${name}.`; }
+      catch (e) {
+        const code = e && e.code;
+        st.textContent = code === 'declined' ? 'Save canceled.'
+          : code === 'rate_limited' ? 'A save is already waiting for your confirmation; try again in a moment.'
+          : code === 'host_unavailable' ? 'This app cannot save files; open the calculator in a browser, or use “Copy SVG code.”'
+          : 'Saving is not available here; use “Copy SVG code.”';
+      }
+      return;
+    }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    $('pdStatus').textContent = `Saving ${name}. If no file appears, use “Copy SVG code.”`;
+    st.textContent = `Saving ${name}. If no file appears, use “Copy SVG code.”`;
   }
   $('saveSvg').onclick = () => { const s = standaloneSvg(); if (s) download(new Blob([s.text], { type: 'image/svg+xml' }), 'path-diagram.svg'); };
   $('savePng').onclick = () => {
