@@ -125,6 +125,8 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
 .section-intro p { margin: 0; }
 .report-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); max-width: 80ch; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 .pd-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.psych-ref { margin: 6px 0 0; font-size: 13px; color: var(--muted); padding-left: 2em; text-indent: -2em; max-width: 76ch; overflow-wrap: anywhere; }
+.psych-ref a { color: var(--accent); }
 .cite-box { margin-top: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.55; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; max-width: 80ch; overflow-wrap: anywhere; }
 .cite-box-ref { display: block; margin-top: 4px; color: var(--ink); }
 </style>
@@ -155,7 +157,8 @@ code { font-family: var(--f-mono); font-size: 12.5px; }
 
   <header>
     <h2 class="tool-title">Omega &amp; Alpha Calculator</h2>
-    <p>Enter item-level survey data, or a covariance or correlation matrix, to get coefficient alpha and omega-hierarchical from a Schmid–Leiman hierarchical factor solution. Everything runs in your browser; your data never leave this page.</p>
+    <p>Enter item-level survey data, or a covariance or correlation matrix, to get coefficient alpha and omega-hierarchical from a Schmid–Leiman hierarchical factor solution, following the <code>omega</code> function of the psych package for R (Revelle, 2026). Everything runs in your browser; your data never leave this page.</p>
+    <p class="psych-ref">Revelle, W. (2026). <i>psych: Procedures for psychological, psychometric, and personality research</i> (R package version 2.6.9). Northwestern University. <a href="https://CRAN.R-project.org/package=psych">https://CRAN.R-project.org/package=psych</a></p>
     <p style="margin-top:10px">Omega-h requires that the number of group factors be specified. You can specify a number of group factors or the tool will do it automatically using parallel analysis.</p>
     <p style="margin-top:10px">Most scales today have six or fewer items. A scale with fewer than nine items supports at most two group factors, and with only two group factors the general factor cannot be estimated without an equality constraint <button type="button" class="why-btn" aria-expanded="false" title="Why must the general-factor loadings be set equal?"><span class="why-i" aria-hidden="true">i</span>Why?</button>; with nine or more items (three group factors of three), no constraint is needed. <b>For shorter scales</b>, the tool fits a single factor and checks the residual correlations. If one factor accounts for the correlations, ω is the reliability of the general factor. If it doesn't, α and ω overstate it; for four- or five-item scales, the tool then also gives a conservative estimate of ω<sub>h</sub> from a hierarchical factor model with equal general-factor loadings, and a panel in the results explains what you need to check before using it.</p>
     <div class="cite-box">If you publish results produced with this tool or use it in teaching, please cite it as: <span class="cite-box-ref">Cortina, J. M. (2026). <i>Omega &amp; Alpha Calculator</i> (Version 1.0) [Web application]. https://josecortina.com/omega-alpha-calculator</span></div>
